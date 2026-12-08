@@ -15,9 +15,6 @@ Questions should be directed to `alcf4-benchmarks@alcf.anl.gov`
 - [HACC](HACC)
 - [QMCPACK](QMCPACK)
 - [Thornado](thornado)
-
-## Workflows
-
-- [nekRS-ML](nekRS-ML)
+- [nekRS](nekRS)
 
 
