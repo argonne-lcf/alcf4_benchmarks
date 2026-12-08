@@ -23,7 +23,7 @@ See the [nekRS performance analysis slides](./material/nekRS_performance_analysi
 
 ## Building nekRS
 
-The source code for nekRS is available at [this link](https://github.com/argonne-lcf/nekRS-ML/tree/alcf4). **Note:** the link points to nekRS-ML, which integrated ML capabilities into nekRS, but the benchmark run nekRS only (no workflow or ML training/inference components).
+The source code for nekRS is available at [this link](https://github.com/argonne-lcf/nekRS-ML/tree/alcf4). **Note:** the link points to nekRS-ML, which integrates ML capabilities into nekRS, but thhis benchmark run nekRS only (no workflow or ML training/inference components).
 
 To build nekRS, simply execute or modify one of the build scripts provided in the top directory of the nekRS-ML repo.
 
@@ -39,9 +39,7 @@ and to build on ALCF Polaris execute
 ./BuildMeOnPolaris
 ```
 
-Note:
-
-* The build scripts will ask for the desired path to the install directory for nekRS. By default, nekRS is installed in the user's home directory, but users can provide the desired path as an input to the scripts.
+The build scripts will ask for the desired path to the install directory for nekRS. By default, nekRS is installed in the user's home directory, but users can provide the desired path as an input to the scripts.
 
 ## Running the benchmark
 
