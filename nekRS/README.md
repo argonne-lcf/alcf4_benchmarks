@@ -75,16 +75,16 @@ The run script contains three key steps:
 The figure of merit is the nekRS simulation throughput, defined as:
 
 ```math
-FOM_{nekRS} = \frac{N_{nodes} \times N_{nekRS}}{t_{nekRS}} \quad \text{[million mesh nodes / sec]}
+FOM_{nekRS} = \frac{N_{nodes} \times N_{steps}}{t} \quad \text{[million mesh nodes / sec]}
 ```
 
-where $N_{nodes}$ is the number of GLL points in the mesh and $N_{nekRS}$ is the number of nekRS time steps performed. The number of mesh nodes is measured in units of millions.
+where $N_{nodes}$ is the number of GLL points in the mesh, $N_{nekRS}$ is the number of nekRS time steps performed, and $t$ is the measured time for the solve. The number of mesh nodes is measured in units of millions.
 
 ## Aurora FOMs
 
 **Warning:** Please check on the FOMs periodically as we refine the benchmark.
 
-Below are the $FOM_nekRS$ values collected on the Aurora system at ALCF. In the table, one PVC tile is considered a GPU. 
+Below are the $FOM_{nekRS}$ values collected on the Aurora system at ALCF. In the table, one PVC tile is considered a GPU. 
 
 | Node count | GPU count | FOM_nekRS |
 | --- | --- | --- |
