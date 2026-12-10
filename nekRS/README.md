@@ -99,6 +99,7 @@ Below are the $FOM_{nekRS}$ values collected on the Aurora system at ALCF. In th
 | 512 | 6144 | 66886.6 |
 | 1024 | 12288 | 127420.0 |
 | 2048 | 24576 | 247243.2 |
+| 4096 | 49152 | 478437.6 |
 
 ## Rules for running the benchmark
 
