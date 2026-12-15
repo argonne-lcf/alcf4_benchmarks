@@ -23,6 +23,8 @@ See the [nekRS performance analysis slides](./material/nekRS_performance_analysi
 
 ## Building nekRS
 
+### Building on ALCF systems
+
 The source code for nekRS is available at [this link](https://github.com/argonne-lcf/nekRS-ML/tree/alcf4). **Note:** the link points to nekRS-ML, which integrates ML capabilities into nekRS, but thhis benchmark run nekRS only (no workflow or ML training/inference components).
 
 To build nekRS, simply execute or modify one of the build scripts provided in the top directory of the nekRS-ML repo.
@@ -133,7 +135,7 @@ The figure of merit is the nekRS simulation throughput, defined as:
 FOM_{nekRS} = \frac{N_{nodes}}{t} \quad \text{[million mesh nodes / sec]}
 ```
 
-where $N_{nodes}$ is the number of GLL points in the mesh and $t$ is the measured time for the solve. The number of mesh nodes is measured in units of millions.
+where $N_{nodes}$ is the total number of GLL points in the mesh and $t$ is the measured time for the solve. The number of mesh nodes is measured in units of millions.
 
 ## Aurora FOMs
 
