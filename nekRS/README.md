@@ -41,6 +41,55 @@ and to build on ALCF Polaris execute
 
 The build scripts will ask for the desired path to the install directory for nekRS. By default, nekRS is installed in the user's home directory, but users can provide the desired path as an input to the scripts.
 
+### Building on other systems
+
+The build scripts load the modules of one system, point CMake at the compilers of that system and call `build.sh`, which runs a standard CMake configure, build and install. On a system without a build script, the same steps can be run by hand.
+
+**Requirements**
+
+* C99/C++17 and Fortran compilers, with MPI compiler wrappers for all three (GCC 9.1 or newer, Intel oneAPI, NVHPC and ROCm compilers are supported)
+* MPI 3.1 or later
+* CMake 3.21 or later, and git
+* OpenMP support in the C++ compiler
+* For GPU runs, the toolchain of the device backend: the CUDA toolkit (NVIDIA), ROCm (AMD) or oneAPI DPC++ (Intel)
+
+The third-party libraries that nekRS uses (OCCA, gslib, hypre, Nek5000, parRSB and LAPACK) are included in the `3rd_party` directory of the repository and are built by CMake, so nothing else needs to be installed.
+
+**Steps**
+
+```bash
+git clone --branch alcf4 https://github.com/argonne-lcf/nekRS-ML.git
+cd nekRS-ML
+
+# 1. Load the compiler, MPI and CMake modules for your system
+
+# 2. Use the MPI compiler wrappers for C, C++ and Fortran
+export CC=mpicc CXX=mpic++ FC=mpif77    # on Cray systems: CC=cc CXX=CC FC=ftn
+
+# 3. Configure, build and install (5 to 10 minutes)
+export NEKRS_HOME=$HOME/.local/nekrs    # install directory
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX=$NEKRS_HOME -DENABLE_ADIOS=OFF
+cmake --build build --parallel 8
+cmake --install build
+```
+
+`NEKRS_HOME` is the path passed to `gen_run_script` in the next section. Notes on the options:
+
+* `-DENABLE_ADIOS=OFF` skips ADIOS2, which this benchmark does not use. Leaving it on builds ADIOS2 from source, which also needs the Python development files and `mpi4py`.
+* GPU backends need no option. CMake enables every device backend (CUDA, HIP, DPC++) whose toolchain it finds, and the first one found becomes the default. To force a CPU-only build, add `-DOCCA_ENABLE_CUDA=OFF -DOCCA_ENABLE_HIP=OFF -DOCCA_ENABLE_DPCPP=OFF -DENABLE_HYPRE_GPU=OFF -DNEKRS_GPU_MPI=OFF`.
+* Compiler flags for the host code are set with `-DNEKRS_C_FLAGS=`, `-DNEKRS_CXX_FLAGS=` and `-DNEKRS_Fortran_FLAGS=`. Flags for the device kernels, which nekRS compiles at run time, are set with `-DOCCA_CUDA_COMPILER_FLAGS=`, `-DOCCA_HIP_COMPILER_FLAGS=` or `-DOCCA_DPCPP_COMPILER_FLAGS=`. The values used are recorded in `$NEKRS_HOME/nekrs.conf`.
+* Exporting `CC`, `CXX` and `FC` is enough for CMake to find the compilers, and it finds the compiler underneath each MPI wrapper by itself. Other environment variables set in the system build scripts (`OCCA_CXX`, `OCCA_CXXFLAGS`, `SYCL_ROOT`) are not needed.
+
+To check the installation, confirm that `$NEKRS_HOME/bin/nekrs` exists and that `ldd $NEKRS_HOME/bin/nekrs | grep "not found"` prints nothing. The first run of the benchmark also compiles the GPU kernels (the precompilation step described below).
+
+**Mesh generation tool.** `gen_run_script` builds the Nek5000 `genbox` tool the first time it runs, by cloning the Nek5000 repository into `$NEKRS_HOME/Nek5000`. This needs git, network access and `gfortran` on the node where `gen_run_script` runs. To prepare it in advance:
+
+```bash
+cd $NEKRS_HOME
+git clone https://github.com/rickybalin/Nek5000.git
+cd Nek5000/tools && FC=$(which gfortran) ./maketools genbox
+```
+
 ## Running the benchmark
 
 **Warning:** Please check on the run instructions periodically as we refine the benchmark.
