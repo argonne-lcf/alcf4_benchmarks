@@ -130,10 +130,10 @@ Other relevant files for the benchmark are:
 The figure of merit is the nekRS simulation throughput, defined as:
 
 ```math
-FOM_{nekRS} = \frac{N_{nodes} \times N_{steps}}{t} \quad \text{[million mesh nodes / sec]}
+FOM_{nekRS} = \frac{N_{nodes}}{t} \quad \text{[million mesh nodes / sec]}
 ```
 
-where $N_{nodes}$ is the number of GLL points in the mesh, $N_{nekRS}$ is the number of nekRS time steps performed, and $t$ is the measured time for the solve. The number of mesh nodes is measured in units of millions.
+where $N_{nodes}$ is the number of GLL points in the mesh and $t$ is the measured time for the solve. The number of mesh nodes is measured in units of millions.
 
 ## Aurora FOMs
 
@@ -164,7 +164,7 @@ Allowed changes include:
 
 Changes not allowed:
 
-* The contents of `turbChannel.par`, `turbChannel.udf` and other input files cannot be changed without agrement with ALCF POC.
+* The contents of `turbChannel.par`, `turbChannel.udf` and other input files cannot be changed without agrement with ALCF POC. This includes the polynomial order and the number of time steps of the run.
 * The input mesh must be a turbulent channel flow and generated according to the contents of `nrsrun_aurora`.
 
 ### Optimized FOMs
