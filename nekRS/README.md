@@ -188,6 +188,7 @@ Below are the $FOM_{nekRS}$ values collected on the Aurora system at ALCF. In th
 | 2,048 | 24,576 | 250,675.2 | 1,176.6	 |
 | 4,096 | 49,152 | 501,350.4 | -- |
 
+
 ## Rules for running the benchmark
 
 **Warning:** Please check on the run rules periodically as we refine the benchmark.
@@ -204,3 +205,7 @@ Changes not allowed:
 
 * The contents of `turbChannel.par`, `turbChannel.udf` and other input files cannot be changed without agrement with ALCF POC (except for the `LX` and `LZ` parameters). This includes the polynomial order and the number of time steps of the run.
 * The input mesh must be a turbulent channel generated from `turbChannel.box.safe` using the Nek5000 utility `genbox`. 
+=======
+* The contents of `turbChannel.par`, `turbChannel.udf` and other input files cannot be changed without agrement with ALCF POC.
+* The input mesh must be a turbulent channel flow and generated according to the contents of `nrsrun_aurora`.
+
