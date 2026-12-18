@@ -25,7 +25,7 @@ See the [nekRS performance analysis slides](./material/nekRS_performance_analysi
 
 ### Building on ALCF systems
 
-The source code for nekRS is available at [this link](https://github.com/argonne-lcf/nekRS-ML/tree/alcf4). **Note:** the link points to nekRS-ML, which integrates ML capabilities into nekRS, but thhis benchmark run nekRS only (no workflow or ML training/inference components).
+The source code for nekRS is available at [this link](https://github.com/argonne-lcf/nekRS-ML/tree/alcf4). This is the `alcf4` branch of the nekRS-ML project. **Note:** while the link points to nekRS-ML, which integrates ML capabilities into nekRS, this benchmark run nekRS only (no workflow or ML training/inference components).
 
 To build nekRS, simply execute or modify one of the build scripts provided in the top directory of the nekRS-ML repo.
 
@@ -99,6 +99,12 @@ cd Nek5000/tools && FC=$(which gfortran) ./maketools genbox
 The ALCF-4 nekRS benchmark is located in the [alcf4](https://github.com/argonne-lcf/nekRS-ML/tree/alcf4/examples/alcf4) example within the `alcf4` branch of the [nekRS-ML](https://github.com/argonne-lcf/nekRS-ML/tree/alcf4) repo.
 Instructions along with the necessary scripts and input files are provided in the benchmark directory, but are also summarized below.
 
+The benchmark is a weak scaling test of a turbulent channel flow, where the domain of the channel is increased in the streamwise ($x$) and spanwise ($z$) directions under constant mesh element spacing. 
+Thus, this is a weak scaling benchmark where the mesh size grows linearly with the number of ranks. 
+The settings for nekRS are contained in the `turbChannel.par` file, which cannot be modified without discussions with ALCF.
+
+### Benchmark set up and execution
+
 After building nekRS, `gen_run_script` in the example directory can be used to generate the input mesh and the run/submit script, called `run.sh`, as follows:
 
 ```bash
@@ -111,7 +117,14 @@ For example, to generate a run script for Aurora to un on 1024 nodes:
 ./gen_run_script aurora /flare/projects/my_project/nekRS --nodes 1024 --sim_nodes 1024
 ```
 
-The run script (`run.sh`) contains three key steps:
+An important role of `gen_run_script` is to generate the input mesh, which for Aurora and Polaris is automatically sized to saturate the GPUs. 
+For other hardware, use the `genbox` utility from Nek5000 to generate meshes of the appropriate size by modifying the number of elements (`NX` and `NZ`) and the size of the domain (`LX` and `LZ`) in the `turbChannel.box.safe` file. It is helpful to scale the channel box in both $x$ and $z$ directions and keep the domain and mesh in the $y$ direction unchanged. 
+
+```bash
+$NEKRS_HOME/Nek5000/bin/genbox turbChannel.box turbChannel
+```
+
+The run scrip (`run.sh`) is used to run set the appropriate environment variables and run nekRS. It contains three key steps:
 
 * Precompilation of nekRS kernels: run nekRS with the `--build-only` flag to JIT-compile all OCCA kernels and populate the `.cache` directory before the timed run (rebuild the cache if the mesh size changes).
 * Running nekRS: run the timed nekRS simulation on the requested nodes with one MPI rank per GPU.
@@ -132,10 +145,10 @@ Other relevant files for the benchmark are:
 The figure of merit is the nekRS simulation throughput, defined as:
 
 ```math
-FOM_{nekRS} = \frac{N_{nodes}}{t} \quad \text{[million mesh nodes / sec]}
+FOM_{nekRS} = \frac{N_{nodes}}{t} \quad \text{[million GLL nodes / sec]}
 ```
 
-where $N_{nodes}$ is the total number of GLL points in the mesh and $t$ is the measured time for the solve. The number of mesh nodes is measured in units of millions.
+where $N_{nodes}$ is the total number of GLL points in the mesh and $t$ is the measured time for the solve (fixed at 200 time steps). The number of GLL nodes is measured in units of millions.
 
 ## Aurora FOMs
 
@@ -143,14 +156,14 @@ where $N_{nodes}$ is the total number of GLL points in the mesh and $t$ is the m
 
 Below are the $FOM_{nekRS}$ values collected on the Aurora system at ALCF. In the table, one PVC tile is considered a GPU. 
 
-| Node count | GPU count | FOM_nekRS |
-| --- | --- | --- |
-| 128 | 1536 | 17336.3 |
-| 256 | 3072 | 33245.1 |
-| 512 | 6144 | 66886.6 |
-| 1024 | 12288 | 127420.0 |
-| 2048 | 24576 | 247243.2 |
-| 4096 | 49152 | 478437.6 |
+| Node count | GPU count | Total GLL points ($\times 10^6$) | FOM_nekRS |
+| --- | --- | --- | --- |
+| 128 | 1536 | -- | 85.9 |
+| 256 | 3072 | -- | 167.7 |
+| 512 | 6144 | -- | 310.7 |
+| 1024 | 12288 | -- | 638.9 |
+| 2048 | 24576 | -- | 1,176.6	 |
+| 4096 | 49152 | -- | -- |
 
 ## Rules for running the benchmark
 
@@ -168,9 +181,3 @@ Changes not allowed:
 
 * The contents of `turbChannel.par`, `turbChannel.udf` and other input files cannot be changed without agrement with ALCF POC. This includes the polynomial order and the number of time steps of the run.
 * The input mesh must be a turbulent channel flow and generated according to the contents of `nrsrun_aurora`.
-
-### Optimized FOMs
-
-Allowed changes:
-
-* ...
